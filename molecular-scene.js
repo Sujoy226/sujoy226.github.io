@@ -60,8 +60,8 @@ class Scene{
 }
 function dna(scene){
   const {ctx,width:w,height:h,angle,time}=scene,light=themes(),pal=palette();
-  const n=28,rise=.34,diameter=2.0,total=(n-1)*rise,scale=h*.65/total;
-  const project=camera(w,h,angle,.19,scale,w*.245,h*.49,14);
+  const n=28,rise=.34,diameter=2.0,total=(n-1)*rise,scale=h*(h<390?.54:.62)/total;
+  const project=camera(w,h,angle,.19,scale,w*.245,h*(h<390?.45:.48),14);
   const sequence='ATGCGTACGATCTGGCATCGATGACTGA';
   const complement={A:'T',T:'A',G:'C',C:'G'};
   const bases={A:light?'#a58127':'#eccf7e',T:light?'#b16881':'#f0a3b4',G:light?'#415fa8':'#8fb8ff',C:light?'#258a80':'#72e2c9'};

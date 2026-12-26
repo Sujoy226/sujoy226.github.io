@@ -32,7 +32,7 @@ window.PORTFOLIO_INTERESTS = {
   "cancer": {
     "n": "04",
     "title": "Cancer Biology",
-    "desc": "Investigating the molecular pathways, genetic alterations and cellular regulatory changes that contribute to cancer development.",
+    "desc": "Learning about the molecular pathways, genetic alterations and cellular regulatory changes that contribute to cancer development.",
     "tags": [
       "Cell signalling",
       "Oncogenes",
@@ -51,7 +51,7 @@ window.PORTFOLIO_INTERESTS = {
   },
   "personalized": {
     "n": "06",
-    "title": "Personalized Medicine",
+    "title": "Personalised Medicine",
     "desc": "Exploring how genetic, molecular and clinical information may support more individualised approaches to disease prevention, diagnosis and treatment.",
     "tags": [
       "Precision medicine",
