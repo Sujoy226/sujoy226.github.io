@@ -1,4 +1,4 @@
-/* Original procedural conceptual models; no atomic coordinates and no external dependencies. */
+/* Procedural DNA and pore schematics, plus chain-A alpha-carbon traces from public PDB structures. */
 (() => {
 'use strict';
 const TAU=2*Math.PI, clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -32,7 +32,7 @@ function seed(i){return ((Math.sin(i*117.37+9.71)*43758.5453)%1+1)%1;}
 const scenes={};
 class Scene{
   constructor(id,render,options={}){
-    this.id=id;this.canvas=document.getElementById(id+'-canvas');if(!this.canvas)return;
+    this.id=id;this.zoom=1;this.canvas=document.getElementById(id+'-canvas');if(!this.canvas)return;
     this.ctx=this.canvas.getContext('2d');if(!this.ctx)return;
     this.render=render;this.angle=options.angle??.52;this.initialAngle=this.angle;this.speed=options.speed??.18;this.auto=options.auto??true;this.paused=reduced.matches||!this.auto;this.width=0;this.height=0;this.visible=true;this.dragging=false;this.raf=0;this.last=0;this.time=0;this.selected=options.selected??null;this.beads=true;this.options=options;
     this.rotateButton=document.querySelector('[data-scene-rotate="'+id+'"]')||(id==='dna'?document.getElementById('rotate-dna'):null);
@@ -52,16 +52,21 @@ class Scene{
     this.canvas.closest('.hero-visual,.science-figure,.constellation-scene')?.classList.add('has-3d');
     this.syncPause();this.resize();this.run();scenes[id]=this;
   }
-  syncPause(){if(!this.pauseButton)return;this.canvas.dataset.playback=this.paused?'paused':'playing';this.pauseButton.setAttribute('aria-pressed',String(this.paused));this.pauseButton.setAttribute('aria-label',(this.paused?'Play ':'Pause ')+this.id+' animation');const span=this.pauseButton.querySelector('span');if(span)span.textContent=this.paused?'Play':'Pause';else this.pauseButton.textContent=this.paused?'Play':'Pause';if(this.id==='dna'){const svg=this.pauseButton.querySelector('svg');if(svg)svg.innerHTML=this.paused?'<path d="M8 5l12 7-12 7Z"/>':'<path d="M9 4v16M15 4v16"/>';}}
-  draw(){if(!this.width||!this.height)return;this.ctx.clearRect(0,0,this.width,this.height);this.render(this);this.canvas.dataset.rotation=(this.angle%TAU).toFixed(3);}
+  syncPause(){if(!this.pauseButton)return;this.canvas.dataset.playback=this.paused?'paused':'playing';this.pauseButton.removeAttribute('aria-pressed');this.pauseButton.setAttribute('aria-label',(this.paused?'Play ':'Pause ')+(this.id==='dna'?'DNA':this.id)+' animation');const span=this.pauseButton.querySelector('span');if(span)span.textContent=this.paused?'Play':'Pause';else if(this.id!=='dna')this.pauseButton.textContent=this.paused?'Play':'Pause';if(this.id==='dna'){const svg=this.pauseButton.querySelector('svg');if(svg)svg.innerHTML=this.paused?'<path d="M8 5l12 7-12 7Z"/>':'<path d="M9 4v16M15 4v16"/>';}}
+  draw(){if(!this.width||!this.height)return;this.ctx.clearRect(0,0,this.width,this.height);this.ctx.save();
+    this.ctx.translate(this.width/2,this.height/2);
+    this.ctx.scale(this.zoom,this.zoom);
+    if(this.id==='dna')this.ctx.rotate(.15);
+    this.ctx.translate(-this.width/2,-this.height/2);
+    this.render(this);this.ctx.restore();this.canvas.dataset.rotation=(this.angle%TAU).toFixed(3);}
   run(){if(this.raf||!this.visible||this.paused||document.hidden||this.dragging)return;this.last=0;const tick=(t)=>{this.raf=0;if(!this.visible||this.paused||document.hidden||this.dragging)return;const dt=this.last?Math.max(0,Math.min((t-this.last)/1000,.25)):0;this.last=t;this.time+=dt;this.angle+=dt*this.speed;if(!this.options.frameInterval||!this.lastDraw||t-this.lastDraw>=this.options.frameInterval){this.lastDraw=t;this.draw();}this.raf=requestAnimationFrame(tick);};this.raf=requestAnimationFrame(tick);}
   stop(){if(this.raf)cancelAnimationFrame(this.raf);this.raf=0;}
   select(v){this.selected=v;this.draw();}
 }
 function dna(scene){
   const {ctx,width:w,height:h,angle,time}=scene,light=themes(),pal=palette();
-  const n=28,rise=.34,diameter=2.0,total=(n-1)*rise,scale=h*(h<390?.54:.62)/total;
-  const project=camera(w,h,angle,.19,scale,w*.245,h*(h<390?.45:.48),14);
+  const n=28,rise=.34,diameter=2.0,total=(n-1)*rise,scale=h*.82/total;
+  const project=camera(w,h,angle,.19,scale,w*.50,h*.5,14);
   const sequence='ATGCGTACGATCTGGCATCGATGACTGA';
   const complement={A:'T',T:'A',G:'C',C:'G'};
   const bases={A:light?'#a58127':'#eccf7e',T:light?'#b16881':'#f0a3b4',G:light?'#415fa8':'#8fb8ff',C:light?'#258a80':'#72e2c9'};
@@ -74,7 +79,7 @@ function dna(scene){
   }
   const p=[[],[]],shapes=[];
   for(let i=0;i<n;i++){
-    const y=(i-(n-1)/2)*rise; const t=i*TAU/10; // right-handed about +y; approximate B-DNA pitch
+    const y=(i-(n-1)/2)*rise; const t=i*TAU/10.5; // right-handed about +y; approximate B-DNA pitch
     for(let s=0;s<2;s++){
       const a=t+s*2.56; // unequal groove angles are intentional, approximate
       const a0=vec(diameter*.5*Math.cos(a),y,-diameter*.5*Math.sin(a));
@@ -84,10 +89,10 @@ function dna(scene){
     }
     const a=p[0][i].v,b=p[1][i].v;
     const interp=f=>project(vec(a.x+(b.x-a.x)*f,y,a.z+(b.z-a.z)*f));
-    const base=sequence[i%sequence.length],mate=complement[base];
+    const base=sequence[i%sequence.length],mate=complement[base];const dim=scene.pair&&!scene.pair.includes(base);
     const p1=interp(.12),p2=interp(.44),p3=interp(.56),p4=interp(.88);
-    shapes.push({z:(p1.z+p2.z)/2,kind:'base',a:p1,b:p2,color:bases[base]});
-    shapes.push({z:(p3.z+p4.z)/2,kind:'base',a:p3,b:p4,color:bases[mate]});
+    shapes.push({z:(p1.z+p2.z)/2,kind:'base',a:p1,b:p2,color:dim?pal.line+"33":bases[base]});
+    shapes.push({z:(p3.z+p4.z)/2,kind:'base',a:p3,b:p4,color:dim?pal.line+"33":bases[mate]});
     shapes.push({z:(p2.z+p3.z)/2,kind:'hydrogen',a:p2,b:p3,count:base==='A'||base==='T'?2:3});
     shapes.push({z:(p[0][i].q.z+p1.z)/2,kind:'base',a:p[0][i].q,b:p1,color:pal.cyan});
     shapes.push({z:(p[1][i].q.z+p4.z)/2,kind:'base',a:p4,b:p[1][i].q,color:pal.blue});
@@ -109,15 +114,15 @@ function dna(scene){
       for(let i=0;i<s.count;i++){const off=(i-(s.count-1)/2)*1.25;segment(ctx,{x:s.a.x+nx*off,y:s.a.y+ny*off},{x:s.b.x+nx*off,y:s.b.y+ny*off},pal.white,.6,.52);}
     }
   }
-  ctx.save();ctx.strokeStyle=light?'#0b78892a':'#92f0e836';ctx.setLineDash([2,5]);ctx.beginPath();ctx.ellipse(w*.245,h*.856,w*.137,h*.025,0,0,TAU);ctx.stroke();ctx.restore();
+  ctx.save();ctx.strokeStyle=light?'#0b78892a':'#92f0e836';ctx.setLineDash([2,5]);ctx.beginPath();ctx.ellipse(w*.5,h*.965,w*.22,h*.025,0,0,TAU);ctx.stroke();ctx.restore();
 }
 const channelInfo={
- sodium:['Naᵥ1.4 · Sodium channel concept','SCN4A encodes the principal skeletal-muscle voltage-gated sodium channel. The four homologous domains surround a central pore.'],
- calcium:['Caᵥ1.1 · Calcium channel concept','CACNA1S encodes the pore-forming α1S subunit of the skeletal-muscle L-type voltage-gated calcium channel. Four homologous domains form its pore and voltage-sensing architecture.']
+ sodium:['Naᵥ1.4 · Sodium channel','SCN4A encodes the principal skeletal-muscle voltage-gated sodium channel. The four homologous domains surround a central pore.'],
+ calcium:['Caᵥ1.1 · Calcium channel','CACNA1S encodes the pore-forming α1S subunit of the skeletal-muscle L-type voltage-gated calcium channel. Four homologous domains form its pore and voltage-sensing architecture.']
 };
 function experimentalChannel(scene,data){
   const {ctx,width:w,height:h,angle}=scene,light=themes(),pal=palette();
-  const S=Math.min(w,h)*.192,P=camera(w,h,angle,.13,S,w/2,h*.52,12);
+  const S=Math.min(w,h)*(scene.id==="featured"?.199:.18),P=camera(w,h,angle,.13,S,w/2,h*.52,12);
   const points=data.coords.map(a=>({p:P(vec(a[0],a[1],a[2])),helix:a[3],join:a[4]}));
   const seg=[];
   for(let i=1;i<points.length;i++)if(points[i].join)seg.push({a:points[i-1].p,b:points[i].p,helix:points[i].helix,z:(points[i-1].p.z+points[i].p.z)/2});
@@ -170,7 +175,11 @@ function channel(scene){
   for(let i=0;i<4;i++){const y=1.45-((time*.44+i*.76)%2.9);addball(vec(0,y,0),sel==='sodium'?.09:.11,ionColor,'#503c64',.98);}
   shapes.sort((a,b)=>a.z-b.z);
   for(const it of shapes){if(it.type==='line'){segment(ctx,it.a,it.b,it.color,it.width,it.alpha,0);}else{shade(ctx,it.p.x,it.p.y,it.r,it.color,pal.white,it.shadow,it.alpha);}}
-  // Unambiguous marker for the pore and the selected ion.
+  const center=project(vec(0,1.28,0));
+  const endpoint={x:w*.76,y:h*.24};
+  segment(ctx,center,endpoint,pal.cyan,1.2);
+  ctx.fillStyle=light?'#194468':'#d6faf4';ctx.font='bold 13px Inter, sans-serif';
+  ctx.fillText(sel==='sodium'?'Na⁺':'Ca²⁺',endpoint.x+3,endpoint.y);
 
 }
 function constellation(scene){
@@ -191,14 +200,17 @@ function constellation(scene){
   ellipse(ctx,cx,cy,sphere*1.45,sphere*1.45,0,null,pal.line,.16,1);
   for(let k=0;k<6;k++){const t=k*TAU/6+theta;shade(ctx,cx+sphere*Math.cos(t),cy+sphere*.45*Math.sin(t),2.5,pal.cyan,pal.white,pal.blue,.67);}
 }
-new Scene('dna',dna,{angle:.6,speed:.82,rotateStep:Math.PI/4});
-new Scene('channel',channel,{angle:.62,speed:.28,selected:'sodium',frameInterval:33});
+if(window.CHANNEL_STRUCTURES?.sodium)new Scene('featured',scene=>experimentalChannel(scene,window.CHANNEL_STRUCTURES.sodium),{angle:1.2,auto:false});
+new Scene('dna',dna,{angle:.6,speed:.44,frameInterval:42,rotateStep:Math.PI/4});
+new Scene('channel',channel,{angle:.62,speed:.28,selected:'sodium',frameInterval:50});
 new Scene('constellation',constellation,{angle:.2,auto:false,rotateStep:Math.PI/4});
-document.querySelectorAll('[data-channel]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.channel;const text=channelInfo[key];document.querySelectorAll('[data-channel]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});document.getElementById('channel-title').textContent=text[0];document.getElementById('channel-info').textContent=text[1];scenes.channel?.select(key);updateStructureNote(key);}));
+document.querySelectorAll('[data-channel]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.channel;const text=channelInfo[key];document.querySelectorAll('[data-channel]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});document.getElementById('channel-title').textContent=text[0];const info=document.getElementById('channel-info');
+const [gene,...rest]=text[1].split(' '),name=document.createElement('i');name.textContent=gene;info.replaceChildren(name,' '+rest.join(' '));scenes.channel?.select(key);updateStructureNote(key);}));
 function updateStructureNote(key){
  const d=window.CHANNEL_STRUCTURES?.[key],note=document.getElementById('channel-structure-note');if(!d||!note)return;
  const mode=scenes.channel?.view||'structure';
  note.hidden=mode==='concept';
+ document.querySelector('.schematic-key').hidden=mode!=='concept';
  document.getElementById('structure-pdb').textContent='PDB '+d.id+' · '+d.resolution;
  document.getElementById('structure-species').textContent=d.species+' · chain A · Cα trace';
  document.getElementById('structure-source').setAttribute('href',d.source);
@@ -208,4 +220,36 @@ document.querySelectorAll('[data-channel-view]').forEach(b=>b.addEventListener('
 updateStructureNote('sodium');
 document.querySelectorAll('[data-interest]').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(()=>scenes.constellation?.draw())));
 document.getElementById('constellation-reset')?.addEventListener('click',()=>{if(scenes.constellation){scenes.constellation.angle=scenes.constellation.initialAngle;scenes.constellation.draw();}});
+
+document.querySelectorAll('[data-scale]').forEach(b=>b.onclick=()=>{
+ const scene=scenes[b.dataset.scale];if(!scene)return;
+ const max=scene.id==='dna'?1.6:2.4;
+ scene.zoom=clamp(scene.zoom+Number(b.dataset.step),.7,max);
+ scene.draw();
+ document.querySelectorAll('[data-scale="'+scene.id+'"]').forEach(x=>x.disabled=Number(x.dataset.step)>0?scene.zoom>=max-.001:scene.zoom<=.701);
+});
+document.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>{
+ const scene=scenes.dna;if(!scene)return;
+ scene.pair=scene.pair===b.dataset.pair?null:b.dataset.pair;
+ document.querySelectorAll('[data-pair]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.pair===scene.pair)));
+ document.getElementById('pair-status').textContent=scene.pair?(scene.pair==='AT'?'Adenine + thymine':'Guanine + cytosine')+' · '+(scene.pair==='AT'?'2':'3')+' hydrogen bonds':'';
+ scene.draw();
+});
+const model=document.getElementById('structure');
+if(model){
+ const modal=document.getElementById('expanded'),parent=model.parentNode,expand=document.getElementById('expand-channel');
+ document.getElementById('reset-channel').onclick=()=>{
+   const s=scenes.channel;if(!s)return;
+   s.zoom=1;s.angle=s.initialAngle;s.time=0;s.draw();
+   model.querySelectorAll('[data-scale]').forEach(x=>x.disabled=false);
+ };
+ expand.onclick=()=>{
+   if(modal.open){modal.close();return}
+   parent.style.minHeight=model.offsetHeight+'px';
+   modal.append(model);expand.textContent='Exit full screen';modal.showModal();expand.focus();scenes.channel?.resize();
+ };
+ modal.addEventListener('close',()=>{
+   parent.append(model);parent.style.minHeight='';expand.textContent='Full screen';expand.focus({preventScroll:true});scenes.channel?.resize();
+ });
+}
 })();

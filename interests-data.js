@@ -2,7 +2,7 @@ window.PORTFOLIO_INTERESTS = {
   "molecular": {
     "n": "01",
     "title": "Molecular Biology",
-    "desc": "Understanding how DNA, RNA and proteins coordinate cellular processes, from gene expression to molecular regulation.",
+    "desc": "How does a cell control which genes it reads and how much protein it makes?",
     "tags": [
       "Gene expression",
       "DNA & RNA",
@@ -12,7 +12,7 @@ window.PORTFOLIO_INTERESTS = {
   "genomics": {
     "n": "02",
     "title": "Genomics",
-    "desc": "Exploring how variation in the genome relates to cellular function, inherited conditions and human disease.",
+    "desc": "Why can the same genetic variant have different effects in different people?",
     "tags": [
       "Genetic variation",
       "Genome organisation",
@@ -22,7 +22,7 @@ window.PORTFOLIO_INTERESTS = {
   "bioinformatics": {
     "n": "03",
     "title": "Bioinformatics",
-    "desc": "Developing familiarity with computational tools for interpreting biological sequences, structures and other molecular data.",
+    "desc": "How can comparing sequences and protein structures help explain the effect of a genetic variant?",
     "tags": [
       "Sequence analysis",
       "Protein structure",
@@ -32,7 +32,7 @@ window.PORTFOLIO_INTERESTS = {
   "cancer": {
     "n": "04",
     "title": "Cancer Biology",
-    "desc": "Learning about the molecular pathways, genetic alterations and cellular regulatory changes that contribute to cancer development.",
+    "desc": "How do changes in the pathways that control cell division allow a tumour to grow?",
     "tags": [
       "Cell signalling",
       "Oncogenes",
@@ -42,7 +42,7 @@ window.PORTFOLIO_INTERESTS = {
   "computational": {
     "n": "05",
     "title": "Computational Biology",
-    "desc": "Learning how mathematical, computational and data-driven perspectives complement biological experiments and help formulate research questions.",
+    "desc": "How can a model of a biological system help us decide which question to test in the lab?",
     "tags": [
       "Biological modelling",
       "Computational approaches",
@@ -52,7 +52,7 @@ window.PORTFOLIO_INTERESTS = {
   "personalized": {
     "n": "06",
     "title": "Personalised Medicine",
-    "desc": "Exploring how genetic, molecular and clinical information may support more individualised approaches to disease prevention, diagnosis and treatment.",
+    "desc": "How might differences in our genes help explain why people respond differently to the same treatment?",
     "tags": [
       "Precision medicine",
       "Individual variation",

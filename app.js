@@ -6,7 +6,7 @@
   function applyTheme(mode) {
     root.dataset.theme = mode;
     themeBtn.setAttribute('aria-label', 'Switch to ' + (mode === 'dark' ? 'light' : 'dark') + ' mode');
-    themeColor.setAttribute('content', mode === 'dark' ? '#091822' : '#F4F8FB');
+    themeColor.setAttribute('content', mode === 'dark' ? '#081720' : '#F4F8FB');
   }
   applyTheme(getPref() === 'light' ? 'light' : 'dark');
   themeBtn.addEventListener('click', () => {
@@ -24,6 +24,55 @@
   });
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); menu.focus(); } });
+  // Reusable document preview. Plain links still lead to the PDFs without JS.
+  const viewer = document.getElementById('viewer');
+  const paper=viewer.querySelector('.paper'), page=paper.querySelector('img');
+  let zoom=1;
+  function rescale(step){
+    zoom=step ? Math.max(1,Math.min(4,zoom+step*.5)) : 1;
+    page.style.width=(zoom*100)+'%';
+    viewer.querySelector('[data-zoom="0"]').textContent=(zoom*100)+'%';
+    viewer.querySelector('[data-zoom="-1"]').disabled=zoom===1;
+    viewer.querySelector('[data-zoom="1"]').disabled=zoom===4;
+  }
+  document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!viewer.showModal)return;
+    e.preventDefault();
+    const cv=a.dataset.doc==='cv';
+    page.alt=cv?'Sujoy Kumar Das — Academic CV':'HG-Omics — Introduction to Bioinformatics certificate';
+    page.src=cv?'assets/cv-preview.jpg':'assets/credentials/hg-omics-certificate.webp';
+    document.getElementById('viewer-title').textContent=cv?'Academic CV':'HG-Omics certificate';
+    viewer.querySelectorAll('a').forEach(link=>link.href=a.href);
+    rescale(0);
+    viewer.showModal();
+    paper.scrollTo(0,0);
+    viewer.querySelector('[data-close]').focus();
+  }));
+  viewer.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>rescale(Number(b.dataset.zoom)));
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+  document.querySelector('[data-share]').onclick=()=>document.getElementById('share').showModal();
+  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
+    const r=d.getBoundingClientRect();
+    if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();
+  }));
+  document.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=async()=>{
+    const feedback=btn.parentElement.nextElementSibling;
+    try{await navigator.clipboard.writeText(btn.dataset.copy);feedback.textContent='Copied.'}
+    catch{feedback.textContent=btn.dataset.copy;const range=document.createRange();range.selectNodeContents(feedback);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);}
+    clearTimeout(btn.timer);
+    if(feedback.textContent==='Copied.')btn.timer=setTimeout(()=>feedback.textContent='',5000);
+  });
+  const art=document.querySelector('.hero-visual');
+  if(art){
+    const motion=matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)');
+    art.addEventListener('pointermove',e=>{
+      if(!motion.matches)return;
+      const r=art.getBoundingClientRect();
+      art.style.setProperty('--px', ((e.clientX-r.x)/r.width-.5)*12+'px');
+      art.style.setProperty('--py', ((e.clientY-r.y)/r.height-.5)*8+'px');
+    });
+    art.addEventListener('pointerleave',()=>{art.style.removeProperty('--px');art.style.removeProperty('--py')});
+  }
   // Interest data is loaded before interaction.
   const nodes = [...document.querySelectorAll('[data-interest]')];
   function choose(node) {
@@ -39,15 +88,8 @@
     const target=btn.dataset.filter;
     document.querySelectorAll('[data-filter]').forEach(b=>{const on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
     document.querySelectorAll('.role-card').forEach(card=>{card.hidden=target!=='all'&&card.dataset.status!==target;});
+    document.querySelectorAll('.role-group').forEach(g=>g.hidden=!g.querySelector('.role-card:not([hidden])'));
   }));
-  document.getElementById('copy-email')?.addEventListener('click',async()=>{
-    const email='sujoykumar226@gmail.com', feedback=document.getElementById('copy-feedback');
-    try { await navigator.clipboard.writeText(email); feedback.textContent='Email address copied.'; }
-    catch { const ta=document.createElement('textarea');ta.value=email;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();feedback.textContent=ok?'Email address copied.':email; }
-  });
-  const rungs=document.getElementById('rungs');
-  if(rungs)for(let i=0;i<21;i++){const y=22+i*25.4;const x=76*Math.sin(y/254*Math.PI);const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('x1',125-x);line.setAttribute('x2',125+x);line.setAttribute('y1',y);line.setAttribute('y2',y);rungs.append(line);}
-
   document.addEventListener('pointerdown', e => { if(!e.target.closest('.nav-wrap')) closeMenu(); });
   document.addEventListener('focusin',e=>{if(!e.target.closest('.nav-wrap'))closeMenu()});
   menu.addEventListener('click',()=>{if(nav.classList.contains('open'))nav.querySelector('a').focus()});
@@ -70,7 +112,7 @@
   function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
   addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);addEventListener('load',update);update();
   if(home){
-    const aliases={journey:'experience.html#journey',leadership:'experience.html#leadership',tools:'credentials.html#tools',training:'credentials.html#training',skills:'credentials.html#skills',publications:'#research',advisors:'#about',gallery:'#about','hg-omics-intro':'credentials.html#hg-omics-intro','biopc-internship':'credentials.html#biopc-internship'};
+    const aliases={journey:'experience.html#journey',leadership:'experience.html#leadership',tools:'credentials.html#tools',training:'credentials.html#training',skills:'credentials.html#skills',publications:'#research',advisors:'#about','hg-omics-intro':'credentials.html#hg-omics-intro','biopc-internship':'credentials.html#biopc-internship'};
     const redirect=()=>{const id=location.hash.slice(1);if(Object.hasOwn(aliases,id))location.replace(aliases[id]);};
     redirect(); addEventListener('hashchange',redirect);
   }
