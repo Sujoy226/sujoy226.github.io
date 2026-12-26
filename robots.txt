@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sujoy226.github.io/sitemap.xml
