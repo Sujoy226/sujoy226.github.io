@@ -285,3 +285,13 @@ summary{font-weight:700}
  .hero h1{font-size:clamp(3.7rem,6.4vw,5.8rem)}
  .hero-visual{aspect-ratio:1/1.03}
 }
+
+/* Center the approved portrait and its halo on the hero's visual axis. */
+.hero-visual{background:radial-gradient(ellipse 57% 63% at 50% 46%,var(--glow),transparent 88%),radial-gradient(ellipse 42% 61% at 42% 55%,var(--glow2),transparent 97%)}
+.orbit{inset:7% 8% 12%; }
+.portrait{left:50%;right:auto;bottom:7%;width:69%;transform:translate(-50%,0) translate(calc(var(--px,0px) * -.36),calc(var(--py,0px) * -.36))}
+#dna-canvas{left:0;width:33%}
+@media(max-width:640px){
+ .portrait{left:50%;right:auto;bottom:12%;width:72%}
+ #dna-canvas{left:0;width:31%}
+}

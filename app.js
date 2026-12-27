@@ -62,6 +62,16 @@
     clearTimeout(btn.timer);
     if(feedback.textContent==='Copied.')btn.timer=setTimeout(()=>feedback.textContent='',5000);
   });
+  // A sticky header remains visible while scrolling, so scroll directly to the document origin.
+  document.querySelectorAll('a[href="#top"]').forEach(link=>link.addEventListener('click',e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+    e.preventDefault();
+    closeMenu();
+    if(location.hash && location.hash!=='#top'){
+      try{history.replaceState(null,'',location.pathname+location.search+'#top')}catch{}
+    }
+    window.scrollTo({top:0,left:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }));
   const art=document.querySelector('.hero-visual');
   if(art){
     const motion=matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)');
@@ -112,7 +122,7 @@
   function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
   addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);addEventListener('load',update);update();
   if(home){
-    const aliases={journey:'experience.html#journey',leadership:'experience.html#leadership',tools:'credentials.html#tools',training:'credentials.html#training',skills:'credentials.html#skills',publications:'#research',advisors:'#about','hg-omics-intro':'credentials.html#hg-omics-intro','biopc-internship':'credentials.html#biopc-internship'};
+    const aliases={journey:'experience.html#journey',leadership:'experience.html#leadership',tools:'credentials.html#tools',training:'credentials.html#training',skills:'credentials.html#skills',advisors:'#about','hg-omics-intro':'credentials.html#hg-omics-intro','biopc-internship':'credentials.html#biopc-internship'};
     const redirect=()=>{const id=location.hash.slice(1);if(Object.hasOwn(aliases,id))location.replace(aliases[id]);};
     redirect(); addEventListener('hashchange',redirect);
   }
