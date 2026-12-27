@@ -242,3 +242,46 @@ summary{font-weight:700}
  .profile-panel,.contact-panel,.detail-sidebar{margin-top:18px}
  .contact-panel a{min-height:30px}
 }
+
+/* V7: the academic story before the visual, without compromising existing interactions. */
+.hero h1{margin:18px 0 12px}
+.hero-description{margin-top:12px;line-height:1.55}
+.hero-interests{display:grid;gap:3px;margin-top:13px;font-size:.87rem;line-height:1.55;max-width:58ch}
+.hero-interests a{color:var(--accent);font-weight:700;width:fit-content;text-decoration:underline;text-underline-offset:4px}
+.hero-research-proof{display:grid;gap:5px;max-width:560px;margin-top:17px;padding:14px 16px;background:linear-gradient(110deg,var(--wash),var(--panel));border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;transition:border-color .2s,background .2s}
+.hero-research-proof:hover{border-color:var(--accent);color:var(--text)}
+.proof-label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.proof-label .status-pill{font-size:.78rem}
+.proof-arrow{color:var(--accent);font-size:1.12rem;line-height:1}
+.hero-research-proof strong{font:700 1.08rem/1.35 Space,Inter,sans-serif;letter-spacing:-.02em}
+.proof-summary{font-size:.87rem;color:var(--muted);line-height:1.5}
+.hero .hero-actions{margin-top:17px}
+.publication-note{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:20px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:20px 25px;margin-top:20px;background:var(--wash)}
+.publication-note h3{margin-top:4px;font-size:1.3rem}
+.publication-note p:last-child{font-size:.93rem}
+.method-flow{display:grid;gap:12px;margin:24px 0;padding:0;list-style:none}
+.method-flow li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:12px;padding:17px;background:var(--wash)}
+.method-number{display:grid;place-items:center;width:40px;height:40px;font:700 1.17rem Space,Inter,sans-serif;color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:9px}
+.method-flow h3{font-size:1.2rem;margin:5px 0}
+.method-flow p{font-size:.94rem;line-height:1.6}
+.contribution-boundary{padding:14px 17px;border-left:2px solid var(--accent);background:var(--panel);font-size:.9rem}
+@media(max-width:860px){.hero h1{margin:13px 0 8px}}
+@media(max-width:640px){
+ .hero{padding-top:22px;gap:10px}
+ .hero h1{margin:0}
+ .hero-description{order:1;margin:0;font-size:.97rem;line-height:1.5}
+ .hero-interests{order:2;margin:0;font-size:.83rem;gap:2px}
+ .hero-research-proof{order:3;margin:0;padding:12px 13px}
+ .hero .hero-actions{order:4;margin-top:3px}
+ .hero-profile-links{order:5}
+ .hero-visual{order:6;margin:12px auto 5px}
+ .publication-note{grid-template-columns:1fr;gap:8px;padding:17px}
+ .method-flow li{padding:13px;grid-template-columns:34px minmax(0,1fr);gap:11px}
+ .method-number{width:34px;height:34px;font-size:1rem}
+}
+@media print{.hero-research-proof{display:block;border:1px solid #bbb}.hero-interests a{color:#111}.proof-arrow{display:none}}
+@media(min-width:861px){
+ .hero{padding-block:clamp(28px,3.1vw,46px)}
+ .hero h1{font-size:clamp(3.7rem,6.4vw,5.8rem)}
+ .hero-visual{aspect-ratio:1/1.03}
+}
